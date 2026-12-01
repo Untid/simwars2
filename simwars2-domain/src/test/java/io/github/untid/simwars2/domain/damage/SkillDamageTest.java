@@ -16,6 +16,7 @@ class SkillDamageTest {
     private static final StatSheet LOG = new StatSheet(2556, 1961, 1186);
     private static final Target GOLEM = new Target(2597);
     private static final CritResolver EV = new ExpectedValueCritResolver();
+    private static final Scenario NORMAL = Scenario.of(GOLEM);
 
     private static final Skill CORTAR = new Skill(14369, "Cortar",
             List.of(new Hit(0.7)), 0.64);
@@ -42,7 +43,7 @@ class SkillDamageTest {
     void cadenaCompleta_coincideConElModelo() {
         double total = 0;
         for (Skill s : List.of(CORTAR, DOBLE, TRIPLE)) {
-            total += SkillDamage.expected(s, 1000, LOG, GOLEM, EV);
+            total += SkillDamage.expected(s, 1000, LOG, NORMAL, EV);
         }
         assertThat(total).isCloseTo(8634, within(1.0));
     }
@@ -51,7 +52,7 @@ class SkillDamageTest {
     void cadenaCompleta_coincideConElLogDeFrenteConUnaTolerancia() {
         double total = 0;
         for (Skill s : List.of(CORTAR, DOBLE, TRIPLE)) {
-            total += SkillDamage.expected(s, 1000, LOG, GOLEM, EV);
+            total += SkillDamage.expected(s, 1000, LOG, NORMAL, EV);
         }
         // log de frente: 8690 por cadena. Tolerancia 1 %
         assertThat(total).isCloseTo(8690, withinPercentage(1.0));
@@ -59,17 +60,17 @@ class SkillDamageTest {
 
     @Test
     void sinVulnerabilidad_equivaleALaSobrecargaAntigua() {
-        double antigua = SkillDamage.expected(TRIPLE, 1000, LOG, GOLEM, EV);
-        double nueva = SkillDamage.expected(TRIPLE, 1000, LOG, GOLEM, EV,
-                new Vulnerability(0));
+        double antigua = SkillDamage.expected(TRIPLE, 1000, LOG, NORMAL, EV);
+        double nueva = SkillDamage.expected(TRIPLE, 1000, LOG,
+                new Scenario(GOLEM, new Vulnerability(0)), EV);
         assertThat(nueva).isEqualTo(antigua);
     }
 
     @Test
     void conVeinticincoStacks_escalaElDanoUnVeinticincoPorCiento() {
-        double base = SkillDamage.expected(TRIPLE, 1000, LOG, GOLEM, EV);
-        double vuln = SkillDamage.expected(TRIPLE, 1000, LOG, GOLEM, EV,
-                new Vulnerability(25));
+        double base = SkillDamage.expected(TRIPLE, 1000, LOG, NORMAL, EV);
+        double vuln = SkillDamage.expected(TRIPLE, 1000, LOG,
+                new Scenario(GOLEM, new Vulnerability(25)), EV);
         assertThat(vuln).isCloseTo(base * 1.25, within(1e-9));
     }
 

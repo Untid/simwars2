@@ -3,6 +3,7 @@ package io.github.untid.simwars2.domain.rotation;
 import io.github.untid.simwars2.domain.condition.Vulnerability;
 import io.github.untid.simwars2.domain.damage.CritResolver;
 import io.github.untid.simwars2.domain.damage.ExpectedValueCritResolver;
+import io.github.untid.simwars2.domain.damage.Scenario;
 import io.github.untid.simwars2.domain.damage.Target;
 import io.github.untid.simwars2.domain.skill.Hit;
 import io.github.untid.simwars2.domain.skill.Skill;
@@ -18,6 +19,7 @@ class RotationDamageTest {
     private static final StatSheet LOG = new StatSheet(2556, 1961, 1186);
     private static final Target GOLEM = new Target(2597);
     private static final CritResolver EV = new ExpectedValueCritResolver();
+    private static final Scenario NORMAL = Scenario.of(GOLEM);
 
     private static final Rotation CADENA = new Rotation(List.of(
             new Skill(14369, "Cortar", List.of(new Hit(0.7)), 0.64),
@@ -27,26 +29,27 @@ class RotationDamageTest {
 
     @Test
     void cycleDamage_coincideConElModelo() {
-        double dmg = RotationDamage.cycleDamage(CADENA, 1000, LOG, GOLEM, EV);
+        double dmg = RotationDamage.cycleDamage(CADENA, 1000, LOG, NORMAL, EV);
         assertThat(dmg).isCloseTo(8634, within(1.0));
     }
 
     @Test
     void dps_esDanoDeCicloEntreDuracion() {
-        double dps = RotationDamage.dps(CADENA, 1000, LOG, GOLEM, EV);
+        double dps = RotationDamage.dps(CADENA, 1000, LOG, NORMAL, EV);
         assertThat(dps).isCloseTo(2398, within(1.0));
     }
 
     @Test
     void dps_coincideConElLogDeFrenteConUnaTolerancia() {
-        double dps = RotationDamage.dps(CADENA, 1000, LOG, GOLEM, EV);
+        double dps = RotationDamage.dps(CADENA, 1000, LOG, NORMAL, EV);
         // log de frente: 2414 DPS. Diferencia esperada ~0,7 %
         assertThat(dps).isCloseTo(2414, withinPercentage(1.0));
     }
 
     @Test
     void dpsConVeinticincoStacks_coincideConElLog() {
-        double dps = RotationDamage.dps(CADENA, 1000, LOG, GOLEM, EV, new Vulnerability(25));
+        double dps = RotationDamage.dps(CADENA, 1000, LOG,
+                new Scenario(GOLEM, new Vulnerability(25)), EV);
         // log con 25 stacks: 3006 DPS
         assertThat(dps).isCloseTo(3006, withinPercentage(1.0));
     }
