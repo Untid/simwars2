@@ -10,12 +10,11 @@ public final class SkillDamage {
     private SkillDamage() {
     }
 
-    public static double expected(Skill s, double weaponStrength, StatSheet statSheet,
-                                  Target t, CritResolver critResolver) {
-        return expected(s, weaponStrength, statSheet, t, critResolver, new Vulnerability(0));
-    }
+    public static double expected(Skill s, double weaponStrength, StatSheet statSheet, Scenario scenario, CritResolver critResolver) {
 
-    public static double expected(Skill s, double weaponStrength, StatSheet statSheet, Target t, CritResolver critResolver, Vulnerability vulnerability) {
+        Vulnerability vulnerability = scenario.vulnerability();
+        Target t = scenario.target();
+
 
         double total = 0;
         double p = CritModel.critChance(statSheet);

@@ -1,6 +1,7 @@
 package io.github.untid.simwars2.infrastructure.gw2;
 
 import io.github.untid.simwars2.domain.damage.ExpectedValueCritResolver;
+import io.github.untid.simwars2.domain.damage.Scenario;
 import io.github.untid.simwars2.domain.damage.Target;
 import io.github.untid.simwars2.domain.rotation.Rotation;
 import io.github.untid.simwars2.domain.rotation.RotationDamage;
@@ -35,8 +36,9 @@ class CatalogRotationIntegrationTest {
             Gw2JsonSkillCatalog.fromJson(SKILLS, OVERRIDES);
 
     private final StatSheet statSheet = new StatSheet(2556, 1961, 1186);
-    private final Target target = new Target(2597);
+    private final Target GOLEM = new Target(2597);
     private final ExpectedValueCritResolver critResolver = new ExpectedValueCritResolver();
+    private final Scenario NORMAL = Scenario.of(GOLEM);
 
     private Rotation cadena() {
         return new Rotation(List.of(
@@ -54,14 +56,14 @@ class CatalogRotationIntegrationTest {
 
     @Test
     void cycleDamage_coincideConElModelo() {
-        double resultado = RotationDamage.cycleDamage(cadena(), 1000, statSheet, target, critResolver);
+        double resultado = RotationDamage.cycleDamage(cadena(), 1000, statSheet, NORMAL, critResolver);
 
         assertThat(resultado).isCloseTo(8634, within(1.0));
     }
 
     @Test
     void dps_coincideConElModelo() {
-        double resultado = RotationDamage.dps(cadena(), 1000, statSheet, target, critResolver);
+        double resultado = RotationDamage.dps(cadena(), 1000, statSheet, NORMAL, critResolver);
 
         assertThat(resultado).isCloseTo(2398, within(1.0));
     }
