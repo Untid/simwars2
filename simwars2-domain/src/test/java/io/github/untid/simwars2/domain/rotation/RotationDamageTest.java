@@ -3,8 +3,9 @@ package io.github.untid.simwars2.domain.rotation;
 import io.github.untid.simwars2.domain.condition.Vulnerability;
 import io.github.untid.simwars2.domain.damage.CritResolver;
 import io.github.untid.simwars2.domain.damage.ExpectedValueCritResolver;
-import io.github.untid.simwars2.domain.damage.Scenario;
-import io.github.untid.simwars2.domain.damage.Target;
+import io.github.untid.simwars2.domain.environment.Scenario;
+import io.github.untid.simwars2.domain.environment.Target;
+import io.github.untid.simwars2.domain.player.Player;
 import io.github.untid.simwars2.domain.skill.Hit;
 import io.github.untid.simwars2.domain.skill.Skill;
 import io.github.untid.simwars2.domain.stats.StatSheet;
@@ -29,26 +30,26 @@ class RotationDamageTest {
 
     @Test
     void cycleDamage_coincideConElModelo() {
-        double dmg = RotationDamage.cycleDamage(CADENA, 1000, LOG, NORMAL, EV);
+        double dmg = RotationDamage.cycleDamage(CADENA, 1000, Player.of(LOG), NORMAL, EV);
         assertThat(dmg).isCloseTo(8634, within(1.0));
     }
 
     @Test
     void dps_esDanoDeCicloEntreDuracion() {
-        double dps = RotationDamage.dps(CADENA, 1000, LOG, NORMAL, EV);
+        double dps = RotationDamage.dps(CADENA, 1000, Player.of(LOG), NORMAL, EV);
         assertThat(dps).isCloseTo(2398, within(1.0));
     }
 
     @Test
     void dps_coincideConElLogDeFrenteConUnaTolerancia() {
-        double dps = RotationDamage.dps(CADENA, 1000, LOG, NORMAL, EV);
+        double dps = RotationDamage.dps(CADENA, 1000, Player.of(LOG), NORMAL, EV);
         // log de frente: 2414 DPS. Diferencia esperada ~0,7 %
         assertThat(dps).isCloseTo(2414, withinPercentage(1.0));
     }
 
     @Test
     void dpsConVeinticincoStacks_coincideConElLog() {
-        double dps = RotationDamage.dps(CADENA, 1000, LOG,
+        double dps = RotationDamage.dps(CADENA, 1000, Player.of(LOG),
                 new Scenario(GOLEM, new Vulnerability(25)), EV);
         // log con 25 stacks: 3006 DPS
         assertThat(dps).isCloseTo(3006, withinPercentage(1.0));

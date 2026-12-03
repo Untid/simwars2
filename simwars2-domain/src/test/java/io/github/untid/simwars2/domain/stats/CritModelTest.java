@@ -1,7 +1,7 @@
 package io.github.untid.simwars2.domain.stats;
 
 import io.github.untid.simwars2.domain.damage.DamageCalculator;
-import io.github.untid.simwars2.domain.damage.Target;
+import io.github.untid.simwars2.domain.environment.Target;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.*;

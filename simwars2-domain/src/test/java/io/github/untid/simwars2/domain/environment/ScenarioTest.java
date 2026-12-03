@@ -1,4 +1,4 @@
-package io.github.untid.simwars2.domain.damage;
+package io.github.untid.simwars2.domain.environment;
 
 import io.github.untid.simwars2.domain.condition.Vulnerability;
 import org.junit.jupiter.api.Test;

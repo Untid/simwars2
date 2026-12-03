@@ -1,6 +1,9 @@
 package io.github.untid.simwars2.domain.damage;
 
 import io.github.untid.simwars2.domain.condition.Vulnerability;
+import io.github.untid.simwars2.domain.environment.Scenario;
+import io.github.untid.simwars2.domain.environment.Target;
+import io.github.untid.simwars2.domain.player.Player;
 import io.github.untid.simwars2.domain.skill.Hit;
 import io.github.untid.simwars2.domain.skill.Skill;
 import io.github.untid.simwars2.domain.stats.CritModel;
@@ -43,7 +46,7 @@ class SkillDamageTest {
     void cadenaCompleta_coincideConElModelo() {
         double total = 0;
         for (Skill s : List.of(CORTAR, DOBLE, TRIPLE)) {
-            total += SkillDamage.expected(s, 1000, LOG, NORMAL, EV);
+            total += SkillDamage.expected(s, 1000, Player.of(LOG), NORMAL, EV);
         }
         assertThat(total).isCloseTo(8634, within(1.0));
     }
@@ -52,7 +55,7 @@ class SkillDamageTest {
     void cadenaCompleta_coincideConElLogDeFrenteConUnaTolerancia() {
         double total = 0;
         for (Skill s : List.of(CORTAR, DOBLE, TRIPLE)) {
-            total += SkillDamage.expected(s, 1000, LOG, NORMAL, EV);
+            total += SkillDamage.expected(s, 1000, Player.of(LOG), NORMAL, EV);
         }
         // log de frente: 8690 por cadena. Tolerancia 1 %
         assertThat(total).isCloseTo(8690, withinPercentage(1.0));
@@ -60,16 +63,16 @@ class SkillDamageTest {
 
     @Test
     void sinVulnerabilidad_equivaleALaSobrecargaAntigua() {
-        double antigua = SkillDamage.expected(TRIPLE, 1000, LOG, NORMAL, EV);
-        double nueva = SkillDamage.expected(TRIPLE, 1000, LOG,
+        double antigua = SkillDamage.expected(TRIPLE, 1000, Player.of(LOG), NORMAL, EV);
+        double nueva = SkillDamage.expected(TRIPLE, 1000, Player.of(LOG),
                 new Scenario(GOLEM, new Vulnerability(0)), EV);
         assertThat(nueva).isEqualTo(antigua);
     }
 
     @Test
     void conVeinticincoStacks_escalaElDanoUnVeinticincoPorCiento() {
-        double base = SkillDamage.expected(TRIPLE, 1000, LOG, NORMAL, EV);
-        double vuln = SkillDamage.expected(TRIPLE, 1000, LOG,
+        double base = SkillDamage.expected(TRIPLE, 1000, Player.of(LOG), NORMAL, EV);
+        double vuln = SkillDamage.expected(TRIPLE, 1000, Player.of(LOG),
                 new Scenario(GOLEM, new Vulnerability(25)), EV);
         assertThat(vuln).isCloseTo(base * 1.25, within(1e-9));
     }

@@ -1,4 +1,4 @@
-package io.github.untid.simwars2.domain.damage;
+package io.github.untid.simwars2.domain.environment;
 
 public record Target(int armor) {
     public Target {

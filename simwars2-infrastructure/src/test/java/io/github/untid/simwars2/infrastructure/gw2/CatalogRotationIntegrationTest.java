@@ -1,8 +1,9 @@
 package io.github.untid.simwars2.infrastructure.gw2;
 
 import io.github.untid.simwars2.domain.damage.ExpectedValueCritResolver;
-import io.github.untid.simwars2.domain.damage.Scenario;
-import io.github.untid.simwars2.domain.damage.Target;
+import io.github.untid.simwars2.domain.environment.Scenario;
+import io.github.untid.simwars2.domain.environment.Target;
+import io.github.untid.simwars2.domain.player.Player;
 import io.github.untid.simwars2.domain.rotation.Rotation;
 import io.github.untid.simwars2.domain.rotation.RotationDamage;
 import io.github.untid.simwars2.domain.skill.SkillCatalogPort;
@@ -56,14 +57,14 @@ class CatalogRotationIntegrationTest {
 
     @Test
     void cycleDamage_coincideConElModelo() {
-        double resultado = RotationDamage.cycleDamage(cadena(), 1000, statSheet, NORMAL, critResolver);
+        double resultado = RotationDamage.cycleDamage(cadena(), 1000, Player.of(statSheet), NORMAL, critResolver);
 
         assertThat(resultado).isCloseTo(8634, within(1.0));
     }
 
     @Test
     void dps_coincideConElModelo() {
-        double resultado = RotationDamage.dps(cadena(), 1000, statSheet, NORMAL, critResolver);
+        double resultado = RotationDamage.dps(cadena(), 1000, Player.of(statSheet), NORMAL, critResolver);
 
         assertThat(resultado).isCloseTo(2398, within(1.0));
     }
