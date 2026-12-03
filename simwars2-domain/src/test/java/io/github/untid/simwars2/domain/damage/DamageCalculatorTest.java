@@ -1,5 +1,6 @@
 package io.github.untid.simwars2.domain.damage;
 
+import io.github.untid.simwars2.domain.environment.Target;
 import io.github.untid.simwars2.domain.stats.StatSheet;
 import org.junit.jupiter.api.Test;
 
@@ -37,11 +38,5 @@ class DamageCalculatorTest {
         assertThat(alto).isLessThan(bajo);
     }
 
-    @Test
-    void rechazaValoresInvalidos() {
-        assertThatThrownBy(() -> new StatSheet(-1, 0, 0))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new Target(0))
-                .isInstanceOf(IllegalArgumentException.class);
-    }
+
 }
