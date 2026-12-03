@@ -15,7 +15,6 @@ public final class SkillDamage {
         Vulnerability vulnerability = scenario.vulnerability();
         Target t = scenario.target();
 
-
         double total = 0;
         double p = CritModel.critChance(statSheet);
         double m = CritModel.critMultiplier(statSheet);

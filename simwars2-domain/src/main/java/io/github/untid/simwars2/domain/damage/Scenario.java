@@ -9,7 +9,7 @@ public record Scenario(Target target, Vulnerability vulnerability) {
     }
 
 
-    public static Scenario of(Target target){
+    public static Scenario of(Target target) {
         return new Scenario(target, new Vulnerability(0));
     }
 
