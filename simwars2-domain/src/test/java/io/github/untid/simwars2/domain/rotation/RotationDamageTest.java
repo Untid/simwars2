@@ -5,6 +5,7 @@ import io.github.untid.simwars2.domain.damage.CritResolver;
 import io.github.untid.simwars2.domain.damage.ExpectedValueCritResolver;
 import io.github.untid.simwars2.domain.environment.Scenario;
 import io.github.untid.simwars2.domain.environment.Target;
+import io.github.untid.simwars2.domain.player.Boons;
 import io.github.untid.simwars2.domain.player.Player;
 import io.github.untid.simwars2.domain.skill.Hit;
 import io.github.untid.simwars2.domain.skill.Skill;
@@ -53,5 +54,23 @@ class RotationDamageTest {
                 new Scenario(GOLEM, new Vulnerability(25)), EV);
         // log con 25 stacks: 3006 DPS
         assertThat(dps).isCloseTo(3006, withinPercentage(1.0));
+    }
+
+    @Test
+    void dpsConFury_coincideConElLog() {
+        Player conFury = new Player(LOG, Boons.FURY);
+        double dps = RotationDamage.dps(CADENA, 1000, conFury, Scenario.of(GOLEM), EV);
+        // log con Fury constante, de frente: 2884 DPS
+        assertThat(dps).isCloseTo(2884, withinPercentage(1.0));
+    }
+
+    @Test
+    void furyYVulnerabilidad_sonIndependientes() {
+        Player conFury = new Player(LOG, Boons.FURY);
+        double soloFury = RotationDamage.cycleDamage(CADENA, 1000, conFury,
+                Scenario.of(GOLEM), EV);
+        double ambos = RotationDamage.cycleDamage(CADENA, 1000, conFury,
+                new Scenario(GOLEM, new Vulnerability(25)), EV);
+        assertThat(ambos).isCloseTo(soloFury * 1.25, within(1e-6));
     }
 }
