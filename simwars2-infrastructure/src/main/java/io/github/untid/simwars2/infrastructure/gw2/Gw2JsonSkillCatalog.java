@@ -6,8 +6,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.github.untid.simwars2.domain.skill.Hit;
 import io.github.untid.simwars2.domain.skill.Skill;
 import io.github.untid.simwars2.domain.skill.SkillCatalogPort;
-
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 
 public class Gw2JsonSkillCatalog implements SkillCatalogPort {

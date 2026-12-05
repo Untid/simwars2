@@ -6,8 +6,9 @@ SimWars2: Guild Wars 2 combat benchmark simulator. Java 21, Maven multi-module.
 - `simwars2-domain`: pure Java. Never import Spring, Jackson or any external library.
 - `simwars2-infrastructure`: adapters (Jackson). Depends on domain, never the reverse.
 - Package dependencies go one way: stats, skill and condition depend on nothing;
-  environment depends on condition; player on stats; damage on all of them;
-  rotation on damage. `stats` must never import from `player`.
+    environment depends on condition; player on stats; damage on all of those;
+    rotation on damage, player, environment and skill. `stats` must never import
+    from `player`.
 
 ## Style
 - Immutable records with validation in the compact constructor. No Lombok, no setters.
@@ -19,3 +20,9 @@ SimWars2: Guild Wars 2 combat benchmark simulator. Java 21, Maven multi-module.
 - JUnit 5 + AssertJ. Test package mirrors the production package.
 - Expected values come from real game logs. Never change an expected value
   to make a test pass; report the discrepancy instead.
+- Against game logs, assert DPS, averages and crit rate with a tolerance. Minimum
+    and maximum hits are bounds, not equalities: an observed value must lie inside
+    the predicted range.
+## References
+- Validation data and methodology: `docs/VALIDATION.md`.
+- Never commit game logs (`.zevtc`), API keys or files from `.env`.
