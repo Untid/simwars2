@@ -3,7 +3,7 @@
 Combat benchmark simulator for Guild Wars 2, inspired by SimulationCraft.
 Given a character's stats, a set of skills and a rotation, it computes the expected damage per cycle and the DPS against a target. Every modifier is validated against real in-game combat logs before it is added.
 
-> **Status:** early development (`v0.x`). The damage core and its first two modifiers are working and validated; the web UI, the Spring Boot middleware and the Blish HUD client are not built yet.
+> **Status:** early development (`v0.x`). The damage core and its first three modifiers are working and validated; the web UI, the Spring Boot middleware and the Blish HUD client are not built yet.
 
 ## Why this project
 
@@ -15,7 +15,7 @@ The goal is to estimate how much DPS a build can do, and to compare builds (diff
 - Game mode: PvE only (WvW is planned after PvE is solid).
 - Critical hits modeled as an expected value (deterministic, no RNG).
 - Stats are provided directly (no gear or trait pipeline yet).
-- Modifiers implemented and validated: **Vulnerability** (target, up to 25 stacks) and **Fury** (attacker, flat crit chance).
+- Modifiers implemented and validated: **Vulnerability** (target, up to 25 stacks), **Fury** (attacker, flat crit chance) and **Might** (attacker, Power per stack).
 
 ## Architecture
 
@@ -43,7 +43,7 @@ skill, stats, condition   (no dependencies)
 | `skill` | `Hit`, `Skill`, `SkillCatalogPort` (port implemented by the infrastructure module) |
 | `condition` | `Vulnerability` |
 | `environment` | `Target`, `Scenario` (everything that surrounds the target) |
-| `player` | `Player`, `Boons` (everything the attacker carries) |
+| `player` | `Player`, `Boons` (everything the attacker carries: base stats plus Fury and Might) |
 | `damage` | `DamageCalculator`, `SkillDamage`, `CritResolver` and `ExpectedValueCritResolver` |
 | `rotation` | `Rotation`, `RotationDamage` (cycle damage and DPS) |
 
@@ -51,7 +51,8 @@ Design choices:
 
 - **Immutable value objects.** Records with validation in the compact constructor.
 - **Pure functions** for the damage maths, so they are trivially testable.
-- **Target and attacker are separate.** Modifiers live where they belong in the game: Vulnerability on the target, Fury on the attacker. Adding one does not change any method signature.
+- **Target and attacker are separate.** Modifiers live where they belong in the game: Vulnerability on the target, Fury and Might on the attacker. Adding one does not change any method signature.
+- **Base stats and effective stats.** A `Player` holds the hero panel without boons; `effectiveStats()` applies the boons (Might adds Power) before any damage is computed. `stats` never depends on `player`.
 - **Hexagonal ports.** The domain defines `SkillCatalogPort`; `Gw2JsonSkillCatalog` adapts the GW2 API format to it, expanding `hit_count` into individual hits.
 - **`CritResolver` as a strategy,** so switching from expected value to Monte Carlo means adding an implementation, not changing the engine.
 
@@ -64,8 +65,9 @@ Each feature was checked against arcdps logs taken on a 1M-health golem (armor 2
 | Axe chain, no modifiers | 2398 | 2414 | -0.7 % |
 | + Vulnerability (25 stacks) | 2998 | 3006 | -0.3 % |
 | + Fury | 2866 | 2884 | -0.6 % |
+| + Might (25 stacks) | 3102 | 3063 | +1.3 % (+0.4 % using the observed crit rate) |
 
-The differences are within the sampling noise of the observed crit rate (about 1.8 to 1.9 percentage points over 550-700 hits). Crit chance (50.76 %) and crit damage (229.0 %) match the in-game hero panel exactly, and the minimum and maximum hit of every skill stay inside the bounds the model predicts.
+Each log has 550-700 hits, so the observed crit rate carries about 2 percentage points of sampling noise, which is about 1.7 % of DPS. DPS comparisons therefore use a 2 % tolerance; a stricter 1 % check uses the crit rate observed in the log, which isolates the modifier being validated. Crit chance (50.76 %) and crit damage (229.0 %) match the in-game hero panel exactly, the Might panel confirms +750 Power for 25 stacks, and the minimum and maximum hit of every skill stay inside the bounds the model predicts.
 
 ## Getting started
 
@@ -75,7 +77,7 @@ Requirements: JDK 21 and Maven (the bundled Maven of IntelliJ works).
 mvn clean test
 ```
 
-Run it from the repository root so the reactor builds `domain` before `infrastructure`. The CI workflow runs the same command on every push and pull request to `main` and `develop`. The suite currently has 60 tests.
+Run it from the repository root so the reactor builds `domain` before `infrastructure`. The CI workflow runs the same command on every push and pull request to `main` and `develop`.
 
 ## Roadmap
 
@@ -84,7 +86,9 @@ Run it from the repository root so the reactor builds `domain` before `infrastru
 - [x] Skill catalog port and GW2 JSON adapter
 - [x] Vulnerability (target modifier)
 - [x] Fury (attacker boon, flat crit chance)
-- [ ] Might (Power from boon stacks) and the effective stat sheet
+- [x] Might (attacker boon, Power) and the effective stat sheet
+- [ ] Fury, Might and Vulnerability together, validated in a single log
+- [ ] Time modifiers (Quickness, then Alacrity once skills with cooldowns are added)
 - [ ] Trait and relic modifiers, validated one at a time
 - [ ] Stat pipeline (gear, runes, sigils to `StatSheet`)
 - [ ] Spring Boot middleware with SQLite and Flyway
