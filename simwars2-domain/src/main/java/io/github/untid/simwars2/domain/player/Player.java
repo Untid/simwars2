@@ -11,4 +11,8 @@ public record Player(StatSheet stats, Boons boons) {
     public static Player of(StatSheet stats) {
         return new Player(stats, Boons.NONE);
     }
+
+    public StatSheet effectiveStats() {
+        return stats.withPowerBonus(boons.powerBonus());
+    }
 }
