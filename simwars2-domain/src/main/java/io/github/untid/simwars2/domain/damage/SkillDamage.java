@@ -17,7 +17,7 @@ public final class SkillDamage {
 
         Vulnerability vulnerability = scenario.vulnerability();
         Target t = scenario.target();
-        StatSheet statSheet = player.stats();
+        StatSheet statSheet = player.effectiveStats();
 
         double total = 0;
         double p = CritModel.critChance(statSheet, player.boons().critChanceBonus());

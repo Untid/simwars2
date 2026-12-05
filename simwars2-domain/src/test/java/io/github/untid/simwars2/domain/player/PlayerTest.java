@@ -27,4 +27,20 @@ class PlayerTest {
         assertThatThrownBy(() -> new Player(STATS, null))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void effectiveStats_sinBoons_sonLasMismas() {
+        assertThat(Player.of(STATS).effectiveStats()).isEqualTo(STATS);
+    }
+
+    @Test
+    void effectiveStats_conMight_sumaSoloPoder() {
+        Player p = new Player(STATS, new Boons(false, 25));
+        assertThat(p.effectiveStats()).isEqualTo(new StatSheet(3306, 1961, 1186));
+    }
+
+    @Test
+    void effectiveStats_furyNoCambiaAtributos() {
+        assertThat(new Player(STATS, Boons.FURY).effectiveStats()).isEqualTo(STATS);
+    }
 }

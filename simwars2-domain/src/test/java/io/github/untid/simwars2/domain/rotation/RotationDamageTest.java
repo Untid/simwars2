@@ -73,4 +73,39 @@ class RotationDamageTest {
                 new Scenario(GOLEM, new Vulnerability(25)), EV);
         assertThat(ambos).isCloseTo(soloFury * 1.25, within(1e-6));
     }
+
+    @Test
+    void might_escalaElDanoConElPoder() {
+        double base = RotationDamage.cycleDamage(CADENA, 1000,
+                Player.of(LOG), Scenario.of(GOLEM), EV);
+        double might = RotationDamage.cycleDamage(CADENA, 1000,
+                new Player(LOG, new Boons(false, 25)), Scenario.of(GOLEM), EV);
+        assertThat(might).isCloseTo(base * 3306.0 / 2556.0, within(1e-6));
+    }
+
+    @Test
+    void mightFuryYVulnerabilidad_sonIndependientes() {
+        double soloFury = RotationDamage.cycleDamage(CADENA, 1000,
+                new Player(LOG, Boons.FURY), Scenario.of(GOLEM), EV);
+        double todos = RotationDamage.cycleDamage(CADENA, 1000,
+                new Player(LOG, new Boons(true, 25)),
+                new Scenario(GOLEM, new Vulnerability(25)), EV);
+        assertThat(todos).isCloseTo(soloFury * (3306.0 / 2556.0) * 1.25, within(1e-6));
+    }
+
+    @Test
+    void dpsConMight_coincideConElLog() {
+        Player conMight = new Player(LOG, new Boons(false, 25));
+        double dps = RotationDamage.dps(CADENA, 1000, conMight, Scenario.of(GOLEM), EV);
+        // log: 3063 DPS. Observed crit 49.63 % against 50.76 % in the panel (sampling noise)
+        assertThat(dps).isCloseTo(3063, withinPercentage(2.0));
+    }
+
+    @Test
+    void dpsConMight_conElCriticoObservado_coincideConElLog() {
+        CritResolver observado = (normal, p, m) -> normal * (1 + 0.4963 * (m - 1));
+        Player conMight = new Player(LOG, new Boons(false, 25));
+        double dps = RotationDamage.dps(CADENA, 1000, conMight, Scenario.of(GOLEM), observado);
+        assertThat(dps).isCloseTo(3063, withinPercentage(1.0));
+    }
 }
