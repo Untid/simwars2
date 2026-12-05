@@ -15,4 +15,14 @@ class BoonsTest {
     void fury_tieneFury() {
         assertThat(Boons.FURY.fury()).isTrue();
     }
+
+    @Test
+    void critChanceBonus_furyDaVeinticincoPorCiento() {
+        assertThat(Boons.FURY.critChanceBonus()).isEqualTo(0.25);
+    }
+
+    @Test
+    void critChanceBonus_sinFuryEsCero() {
+        assertThat(Boons.NONE.critChanceBonus()).isEqualTo(0.0);
+    }
 }

@@ -44,4 +44,22 @@ class CritModelTest {
         double crit = normal * CritModel.critMultiplier(LOG);
         assertThat(Math.floor(crit)).isEqualTo(1735.0);  // log: max 1735
     }
+
+    @Test
+    void critChanceConBonus_sumaElBonusALaProbabilidad() {
+        assertThat(CritModel.critChance(LOG, 0.25))
+                .isCloseTo(0.7576, within(0.0001));
+    }
+
+    @Test
+    void critChanceConBonusCero_esIgualQueSinBonus() {
+        assertThat(CritModel.critChance(LOG, 0.0))
+                .isEqualTo(CritModel.critChance(LOG));
+    }
+
+    @Test
+    void critChanceConBonus_tieneTechoEnCien() {
+        assertThat(CritModel.critChance(new StatSheet(0, 5000, 0), 0.25))
+                .isEqualTo(1.0);
+    }
 }

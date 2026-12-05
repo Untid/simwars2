@@ -20,7 +20,7 @@ public final class SkillDamage {
         StatSheet statSheet = player.stats();
 
         double total = 0;
-        double p = CritModel.critChance(statSheet);
+        double p = CritModel.critChance(statSheet, player.boons().critChanceBonus());
         double m = CritModel.critMultiplier(statSheet);
         double v = vulnerability.multiplier();
 
