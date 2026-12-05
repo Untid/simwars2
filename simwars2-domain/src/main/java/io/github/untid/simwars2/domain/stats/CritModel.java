@@ -5,8 +5,11 @@ public final class CritModel {
     }
 
     public static double critChance(StatSheet s) {
+        return critChance(s, 0.0);
+    }
 
-        double raw = ((s.precision() - 895) / 21.0) / 100;
+    public static double critChance(StatSheet s, double bonus) {
+        double raw = ((s.precision() - 895) / 21.0) / 100 + bonus;
 
         return Math.max(0.0, Math.min(1.0, raw));
     }

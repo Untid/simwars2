@@ -1,7 +1,12 @@
 package io.github.untid.simwars2.domain.damage;
 
+import io.github.untid.simwars2.domain.condition.Vulnerability;
+import io.github.untid.simwars2.domain.environment.Scenario;
+import io.github.untid.simwars2.domain.environment.Target;
+import io.github.untid.simwars2.domain.player.Player;
 import io.github.untid.simwars2.domain.skill.Hit;
 import io.github.untid.simwars2.domain.skill.Skill;
+import io.github.untid.simwars2.domain.stats.CritModel;
 import io.github.untid.simwars2.domain.stats.StatSheet;
 import org.junit.jupiter.api.Test;
 
@@ -14,6 +19,7 @@ class SkillDamageTest {
     private static final StatSheet LOG = new StatSheet(2556, 1961, 1186);
     private static final Target GOLEM = new Target(2597);
     private static final CritResolver EV = new ExpectedValueCritResolver();
+    private static final Scenario NORMAL = Scenario.of(GOLEM);
 
     private static final Skill CORTAR = new Skill(14369, "Cortar",
             List.of(new Hit(0.7)), 0.64);
@@ -40,7 +46,7 @@ class SkillDamageTest {
     void cadenaCompleta_coincideConElModelo() {
         double total = 0;
         for (Skill s : List.of(CORTAR, DOBLE, TRIPLE)) {
-            total += SkillDamage.expected(s, 1000, LOG, GOLEM, EV);
+            total += SkillDamage.expected(s, 1000, Player.of(LOG), NORMAL, EV);
         }
         assertThat(total).isCloseTo(8634, within(1.0));
     }
@@ -49,9 +55,37 @@ class SkillDamageTest {
     void cadenaCompleta_coincideConElLogDeFrenteConUnaTolerancia() {
         double total = 0;
         for (Skill s : List.of(CORTAR, DOBLE, TRIPLE)) {
-            total += SkillDamage.expected(s, 1000, LOG, GOLEM, EV);
+            total += SkillDamage.expected(s, 1000, Player.of(LOG), NORMAL, EV);
         }
         // log de frente: 8690 por cadena. Tolerancia 1 %
         assertThat(total).isCloseTo(8690, withinPercentage(1.0));
+    }
+
+    @Test
+    void sinVulnerabilidad_equivaleALaSobrecargaAntigua() {
+        double antigua = SkillDamage.expected(TRIPLE, 1000, Player.of(LOG), NORMAL, EV);
+        double nueva = SkillDamage.expected(TRIPLE, 1000, Player.of(LOG),
+                new Scenario(GOLEM, new Vulnerability(0)), EV);
+        assertThat(nueva).isEqualTo(antigua);
+    }
+
+    @Test
+    void conVeinticincoStacks_escalaElDanoUnVeinticincoPorCiento() {
+        double base = SkillDamage.expected(TRIPLE, 1000, Player.of(LOG), NORMAL, EV);
+        double vuln = SkillDamage.expected(TRIPLE, 1000, Player.of(LOG),
+                new Scenario(GOLEM, new Vulnerability(25)), EV);
+        assertThat(vuln).isCloseTo(base * 1.25, within(1e-9));
+    }
+
+    @Test
+    void cortar_conVeinticincoStacks_coincideConElLog() {
+        //log con 25 stacks de Vulnerabilidad, parche X
+        double min = DamageCalculator.normalHit(900, LOG, 0.7, GOLEM)
+                * new Vulnerability(25).multiplier();
+        double max = DamageCalculator.normalHit(1100, LOG, 0.7, GOLEM)
+                * CritModel.critMultiplier(LOG)
+                * new Vulnerability(25).multiplier();
+        assertThat(Math.floor(min)).isEqualTo(775.0);
+        assertThat(Math.floor(max)).isEqualTo(2169.0);
     }
 }

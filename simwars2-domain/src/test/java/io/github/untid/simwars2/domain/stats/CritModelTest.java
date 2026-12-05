@@ -1,7 +1,7 @@
 package io.github.untid.simwars2.domain.stats;
 
 import io.github.untid.simwars2.domain.damage.DamageCalculator;
-import io.github.untid.simwars2.domain.damage.Target;
+import io.github.untid.simwars2.domain.environment.Target;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.*;
@@ -43,5 +43,23 @@ class CritModelTest {
         double normal = DamageCalculator.normalHit(1100, LOG, 0.7, new Target(2597));
         double crit = normal * CritModel.critMultiplier(LOG);
         assertThat(Math.floor(crit)).isEqualTo(1735.0);  // log: max 1735
+    }
+
+    @Test
+    void critChanceConBonus_sumaElBonusALaProbabilidad() {
+        assertThat(CritModel.critChance(LOG, 0.25))
+                .isCloseTo(0.7576, within(0.0001));
+    }
+
+    @Test
+    void critChanceConBonusCero_esIgualQueSinBonus() {
+        assertThat(CritModel.critChance(LOG, 0.0))
+                .isEqualTo(CritModel.critChance(LOG));
+    }
+
+    @Test
+    void critChanceConBonus_tieneTechoEnCien() {
+        assertThat(CritModel.critChance(new StatSheet(0, 5000, 0), 0.25))
+                .isEqualTo(1.0);
     }
 }

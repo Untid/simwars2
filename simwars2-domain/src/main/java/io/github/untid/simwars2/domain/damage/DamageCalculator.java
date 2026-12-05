@@ -1,5 +1,6 @@
 package io.github.untid.simwars2.domain.damage;
 
+import io.github.untid.simwars2.domain.environment.Target;
 import io.github.untid.simwars2.domain.stats.StatSheet;
 
 public final class DamageCalculator {
